@@ -1,0 +1,8 @@
+[project]
+name = "queuebite-ai"
+version = "0.1.0"
+description = "Crowd-, Budget- and Diet-Aware Canteen Meal Agent (#Local_Eats)"
+requires-python = ">=3.11"
+
+[tool.uvicorn]
+factory = false

@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueueBite — Campus Food &amp; Break Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[#FFFDF9] text-stone-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white/95 backdrop-blur border-b border-stone-200/90 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-orange-500 to-amber-500 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+          QB
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-stone-900 text-lg">QueueBite</span>
+            <span class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">
+              Hot &amp; On-Time
+            </span>
+          </div>
+          <p class="hidden md:block text-[11px] text-stone-500">Smart break-time dining · Budget, diet &amp; live queue aware</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-stone-100 p-1 rounded-xl text-xs font-bold">
+        <button id="tab-planner" onclick="switchView('planner')" class="px-3.5 py-1.5 rounded-lg bg-white text-stone-900 shadow-xs transition">
+          Smart Picks
+        </button>
+        <button id="tab-canteens" onclick="switchView('canteens')" class="px-3.5 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">
+          All Stalls &amp; Menu
+        </button>
+        <button id="tab-analytics" onclick="switchView('analytics')" class="px-3.5 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">
+          Analytics
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-dev-toggle" onclick="toggleTechPanel()" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700 transition">
+          <span id="dev-toggle-label">Show Planner Log</span>
+        </button>
+        <button id="btn-reset" onclick="resetDemo()" class="text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+          Reset Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast-bar" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3">
+    <div id="toast-inner" class="rounded-xl px-4 py-3 text-xs font-semibold flex items-center justify-between border shadow-2xs"></div>
+  </div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- SMART PICKS WORKSPACE -->
+    <section id="view-planner" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Controls (4 cols) -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-5 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-stone-900">Your Break Profile</h2>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Live Sync
+            </span>
+          </div>
+
+          <div>
+            <label for="student-select" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+              Student Profile
+            </label>
+            <select id="student-select" onchange="onStudentChange()" class="w-full rounded-xl border border-stone-300 bg-stone-50/70 px-3 py-2.5 text-sm font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-orange-500">
+            </select>
+          </div>
+
+          <div id="student-summary" class="space-y-2.5 pt-2 border-t border-stone-100 text-xs"></div>
+
+          <!-- Quick Craving Chips -->
+          <div class="space-y-2 pt-1">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-stone-500">Craving Filters</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="applyChip('')" data-chip="" class="chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-stone-900 text-white transition">All Picks</button>
+              <button type="button" onclick="applyChip('high-protein')" data-chip="high-protein" class="chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">High Protein</button>
+              <button type="button" onclick="applyChip('quick')" data-chip="quick" class="chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">Under 20m</button>
+              <button type="button" onclick="applyChip('cheap')" data-chip="cheap" class="chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">Budget Saver</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="preference-input" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+              What Are You Craving?
+            </label>
+            <input id="preference-input" type="text" placeholder="e.g., cheesy, protein roll, bowl, quick..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+
+          <button id="btn-plan" onclick="planMeal()" class="w-full bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 hover:from-rose-600 hover:to-orange-600 disabled:opacity-60 text-white font-extrabold text-sm py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <span>Find Best Meal for My Break</span>
+          </button>
+        </div>
+
+        <!-- Crowd Rush Simulator -->
+        <div class="bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 border border-amber-200/90 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-950">Sudden Crowd Rush?</span>
+            <span class="text-[11px] font-mono-num font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950">+15 in queue</span>
+          </div>
+          <p class="text-xs text-amber-950/80 leading-relaxed">
+            Simulate a sudden rush at any stall and see which meals still beat your class bell.
+          </p>
+          <div>
+            <label for="surge-stall-select" class="block text-[11px] font-bold text-amber-950 mb-1">Target Stall</label>
+            <select id="surge-stall-select" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-stone-900"></select>
+          </div>
+          <button id="btn-surge" onclick="simulateSurge()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition shadow-2xs">
+            Trigger Crowd Rush &amp; Re-Plan
+          </button>
+        </div>
+
+        <!-- Active Locked Meal Receipt -->
+        <div id="locked-receipt-card" class="hidden bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Locked Meal Today</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">Confirmed</span>
+          </div>
+          <div id="locked-receipt-body" class="text-xs text-emerald-950 space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Right Food Discovery & Recommendations (8 cols) -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Hero Banner with Real Cheese Pull Photo -->
+        <div class="relative rounded-2xl overflow-hidden text-white shadow-md min-h-[210px] flex items-end">
+          <img
+            src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80"
+            alt="Hot cheesy slice with melted cheese pull"
+            onerror="this.style.display='none'; this.parentElement.classList.add('bg-gradient-to-r','from-rose-600','via-orange-500','to-amber-500');"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/15"></div>
+          <div class="relative z-10 p-5 sm:p-7 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950">
+                Fresh Cheese Pull &amp; Hot Bites
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Melty, hot &amp; right on time for class.
+              </h1>
+              <p class="text-xs sm:text-sm text-white/90 max-w-xl">
+                Real campus picks scored for on-time arrival confidence, diet rules, and remaining budget.
+              </p>
+            </div>
+            <span class="text-xs font-mono-num font-bold px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-xs border border-white/25 self-start sm:self-end shrink-0">
+              Live Kitchen &amp; Queue Sync
+            </span>
+          </div>
+        </div>
+
+        <!-- Loading Card -->
+        <div id="state-loading" class="hidden bg-white border border-stone-200 rounded-2xl p-6 space-y-4 shadow-2xs">
+          <div class="flex items-center gap-3">
+            <span class="w-5 h-5 rounded-full border-2 border-orange-500 border-t-transparent animate-spin"></span>
+            <span id="loading-step-text" class="text-sm font-bold text-stone-800">Checking live queues, prep times &amp; your budget...</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse">
+            <div class="h-52 bg-stone-100 rounded-2xl"></div>
+            <div class="h-52 bg-stone-100 rounded-2xl"></div>
+          </div>
+        </div>
+
+        <!-- Error Card -->
+        <div id="state-error" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-5 space-y-2.5">
+          <div class="text-sm font-bold text-rose-950">Could not load meal recommendations</div>
+          <p id="error-message" class="text-xs text-rose-800"></p>
+          <button onclick="planMeal()" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition">
+            Retry
+          </button>
+        </div>
+
+        <!-- Primary & Backup Picks -->
+        <div id="state-result" class="space-y-5"></div>
+
+        <!-- Rich Visual Menu Showcase -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-stone-900">Popular Across Campus Stalls</h2>
+              <p class="text-xs text-stone-500">Distinct food photography, live queue estimates, and one-tap order locking.</p>
+            </div>
+            <button onclick="switchView('canteens')" class="text-xs font-bold text-orange-600 hover:text-orange-700">
+              View All Stalls ?
+            </button>
+          </div>
+          <div id="showcase-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Collapsible Planner Log -->
+        <div id="tech-panel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Planner Steps</h3>
+              <span id="trace-count" class="text-[11px] font-mono-num text-stone-500">0 steps</span>
+            </div>
+            <div id="trace-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Filtered Out</h3>
+              <span id="rejected-count" class="text-[11px] font-mono-num text-stone-500">0</span>
+            </div>
+            <div id="rejected-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL STALLS & MENU VIEW -->
+    <section id="view-canteens" class="hidden space-y-5">
+      <div class="bg-white border border-stone-200/90 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+        <div>
+          <h2 class="text-base font-extrabold text-stone-900">All Campus Canteen Stalls &amp; Live Queues</h2>
+          <p class="text-xs text-stone-500">Every stall updates dynamically when you simulate a crowd rush or lock an order.</p>
+        </div>
+        <button onclick="refreshState(true)" class="text-xs font-bold px-3.5 py-2 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-700 transition">
+          Refresh Queues
+        </button>
+      </div>
+      <div id="canteens-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- LIVE ANALYTICS DASHBOARD VIEW -->
+    <section id="view-analytics" class="hidden space-y-6">
+      <div class="bg-white border border-stone-200/90 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">Live Campus Dining &amp; Break Analytics</h2>
+          <p class="text-xs text-stone-500">Computed directly from live stall queues, student budgets, break feasibility, and locked orders.</p>
+        </div>
+        <button onclick="refreshState(true)" class="text-xs font-bold px-3.5 py-2 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-700 transition">
+          Sync Telemetry
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div id="analytics-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white border border-stone-200/90 rounded-2xl p-5 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-stone-900">Estimated Queue Wait by Stall</h3>
+              <p class="text-xs text-stone-500">Formula: queue_count × mins_per_customer</p>
+            </div>
+            <span class="text-[11px] font-mono-num font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Live Stalls</span>
+          </div>
+          <div id="analytics-queue-chart" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white border border-stone-200/90 rounded-2xl p-5 shadow-2xs space-y-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-stone-900">Diet &amp; Break Feasibility Mix</h3>
+            <p class="text-xs text-stone-500">Evaluated for the currently selected student profile</p>
+          </div>
+          <div id="analytics-category-mix" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- Recent Activity Log -->
+      <div class="bg-white border border-stone-200/90 rounded-2xl p-5 shadow-2xs space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-stone-900">Recent Session Activity</h3>
+          <span id="analytics-activity-count" class="text-[11px] font-mono-num text-stone-500">0 events</span>
+        </div>
+        <div id="analytics-activity-list" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let appState = { students: [], canteens: [] };
+    let currentPlan = null;
+    let lockedItemKey = null;
+    let lastLockedOrder = null;
+    let techPanelOpen = false;
+    let activityLog = [];
+
+    const FOOD_PHOTOS = {
+      cheesePull: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80",
+      bowl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80",
+      roll: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=80",
+      wrap: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=80",
+      thali: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80",
+      snack: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=80",
+    };
+
+    function recordActivity(title, detail, badge = "Update") {
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      activityLog.unshift({ time: now, title, detail, badge });
+      activityLog = activityLog.slice(0, 12);
+      renderAnalytics();
+    }
+
+    function getRealFoodPhoto(itemName = "") {
+      const name = itemName.toLowerCase();
+      if (name.includes("roll")) return FOOD_PHOTOS.roll;
+      if (name.includes("wrap")) return FOOD_PHOTOS.wrap;
+      if (name.includes("bowl") || name.includes("chana") || name.includes("sprout") || name.includes("salad")) return FOOD_PHOTOS.bowl;
+      if (name.includes("cheese") || name.includes("pizza")) return FOOD_PHOTOS.cheesePull;
+      if (name.includes("thali") || name.includes("rice") || name.includes("curry") || name.includes("paneer")) return FOOD_PHOTOS.thali;
+      return FOOD_PHOTOS.snack;
+    }
+
+    function renderFoodImage(itemName, altText = "") {
+      const src = getRealFoodPhoto(itemName);
+      const fallbackSrc = itemName.toLowerCase().includes("bowl")
+        ? FOOD_PHOTOS.bowl
+        : itemName.toLowerCase().includes("roll")
+          ? FOOD_PHOTOS.roll
+          : FOOD_PHOTOS.snack;
+      const safeAlt = escapeHtml(altText || itemName || "Campus dish");
+      return `
+        <div class="relative w-full h-full bg-stone-100 overflow-hidden">
+          <img
+            src="${src}"
+            alt="${safeAlt}"
+            loading="lazy"
+            onerror="if (this.dataset.fb !== '1') { this.dataset.fb = '1'; this.src = '${fallbackSrc}'; } else { this.style.display = 'none'; }"
+            class="w-full h-full object-cover transition duration-300 hover:scale-105"
+          />
+        </div>
+      `;
+    }
+
+    function confidenceBadge(score = 85, status = "Safe") {
+      const cls = status === "Safe"
+        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+        : status === "Tight"
+          ? "bg-amber-50 text-amber-800 border-amber-200"
+          : "bg-rose-50 text-rose-700 border-rose-200";
+      return `<span class="text-[11px] font-mono-num font-bold px-2.5 py-0.5 rounded-full border ${cls}">${escapeHtml(status)} · ${score}% on-time</span>`;
+    }
+
+    function dietBadge(diet = "veg") {
+      const nonVeg = diet.toLowerCase().includes("non-veg");
+      if (nonVeg) {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><span class="w-2 h-2 rounded-full bg-rose-600"></span>Non-Veg</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Pure Veg</span>`;
+    }
+
+    function toggleTechPanel() {
+      techPanelOpen = !techPanelOpen;
+      document.getElementById("tech-panel").classList.toggle("hidden", !techPanelOpen);
+      document.getElementById("dev-toggle-label").textContent = techPanelOpen ? "Hide Planner Log" : "Show Planner Log";
+    }
+
+    function applyChip(prefVal) {
+      document.getElementById("preference-input").value = prefVal;
+      document.querySelectorAll(".chip-btn").forEach(btn => {
+        const active = btn.getAttribute("data-chip") === prefVal;
+        btn.className = active
+          ? "chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-stone-900 text-white transition"
+          : "chip-btn px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 transition";
+      });
+      planMeal();
+    }
+
+    function showToast(message, type = "info") {
+      const bar = document.getElementById("toast-bar");
+      const inner = document.getElementById("toast-inner");
+      const styles = {
+        info: "bg-orange-50 text-orange-950 border-orange-200",
+        success: "bg-emerald-50 text-emerald-950 border-emerald-200",
+        warn: "bg-amber-50 text-amber-950 border-amber-200",
+        error: "bg-rose-50 text-rose-950 border-rose-200",
+      };
+      inner.className = "rounded-xl px-4 py-3 text-xs font-semibold flex items-center justify-between border shadow-2xs " + (styles[type] || styles.info);
+      inner.innerHTML = "<span>" + escapeHtml(message) + "</span><button onclick=\"hideToast()\" class=\"ml-4 opacity-70 hover:opacity-100 font-mono-num\">x</button>";
+      bar.classList.remove("hidden");
+    }
+
+    function hideToast() {
+      document.getElementById("toast-bar").classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function switchView(viewName) {
+      document.getElementById("view-planner").classList.toggle("hidden", viewName !== "planner");
+      document.getElementById("view-canteens").classList.toggle("hidden", viewName !== "canteens");
+      document.getElementById("view-analytics").classList.toggle("hidden", viewName !== "analytics");
+
+      const tabs = { planner: "tab-planner", canteens: "tab-canteens", analytics: "tab-analytics" };
+      Object.entries(tabs).forEach(([key, elId]) => {
+        const active = key === viewName;
+        document.getElementById(elId).className = active
+          ? "px-3.5 py-1.5 rounded-lg bg-white text-stone-900 shadow-xs transition"
+          : "px-3.5 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition";
+      });
+
+      if (viewName === "canteens") renderCanteensView();
+      if (viewName === "analytics") renderAnalytics();
+    }
+
+    function setPanelStatus(status, errorMsg = "") {
+      document.getElementById("state-loading").classList.toggle("hidden", status !== "loading");
+      document.getElementById("state-error").classList.toggle("hidden", status !== "error");
+      document.getElementById("state-result").classList.toggle("hidden", status !== "result");
+      if (status === "error") {
+        document.getElementById("error-message").textContent = errorMsg;
+      }
+    }
+
+    async function refreshState(preserveSelection = true) {
+      const prevStudentId = preserveSelection ? document.getElementById("student-select").value : null;
+      const res = await fetch("/api/state");
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.message || "Failed to load state");
+
+      appState.students = data.students || [];
+      appState.canteens = data.canteens || [];
+
+      const studentSel = document.getElementById("student-select");
+      studentSel.innerHTML = appState.students
+        .map(s => '<option value="' + escapeHtml(s.student_id) + '">' + escapeHtml(s.name) + '</option>')
+        .join("");
+
+      if (prevStudentId && appState.students.some(s => s.student_id === prevStudentId)) {
+        studentSel.value = prevStudentId;
+      }
+
+      const stallSel = document.getElementById("surge-stall-select");
+      const prevStall = stallSel.value;
+      stallSel.innerHTML = appState.canteens
+        .map(c => '<option value="' + escapeHtml(c.stall_id) + '">' + escapeHtml(c.name) + ' (' + c.queue_count + ' waiting)</option>')
+        .join("");
+      if (prevStall && appState.canteens.some(c => c.stall_id === prevStall)) {
+        stallSel.value = prevStall;
+      }
+
+      renderStudentSummary();
+      renderLockedReceipt();
+      renderMenuShowcase();
+      renderCanteensView();
+      renderAnalytics();
+    }
+
+    function getSelectedStudent() {
+      const id = document.getElementById("student-select").value;
+      return appState.students.find(s => s.student_id === id) || appState.students[0];
+    }
+
+    function renderStudentSummary() {
+      const s = getSelectedStudent();
+      if (!s) return;
+      const remaining = s.daily_budget - s.spent_today;
+      const pct = Math.max(0, Math.min(100, Math.round((remaining / s.daily_budget) * 100)));
+      const allergiesText = (s.allergies && s.allergies.length) ? "No " + s.allergies.join(", ") : "No allergies";
+
+      document.getElementById("student-summary").innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-stone-500">Next Class</span>
+          <span class="font-mono-num font-bold text-stone-900">${s.next_class.minutes_until_start}m · ${escapeHtml(s.next_class.course)}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-stone-500">Walking Route</span>
+          <span class="text-stone-800 font-semibold">${escapeHtml(s.current_block)} ? ${escapeHtml(s.next_class.block)}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-stone-500">Diet &amp; Safety</span>
+          <span class="text-stone-800 font-semibold">${escapeHtml(s.diet)} · ${escapeHtml(allergiesText)}</span>
+        </div>
+        <div class="pt-1.5">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-stone-500">Daily Meal Budget</span>
+            <span class="font-mono-num font-bold text-emerald-700">Rs.${remaining} / Rs.${s.daily_budget}</span>
+          </div>
+          <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLockedReceipt() {
+      const card = document.getElementById("locked-receipt-card");
+      const body = document.getElementById("locked-receipt-body");
+      if (!lastLockedOrder) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      body.innerHTML = `
+        <div class="font-bold text-sm text-emerald-950">${escapeHtml(lastLockedOrder.item.name)}</div>
+        <div class="text-emerald-800">${escapeHtml(lastLockedOrder.stall.name)} · <span class="font-mono-num font-bold">Rs.${lastLockedOrder.item.price}</span></div>
+        <div class="text-[11px] font-mono-num text-emerald-700 pt-0.5">Remaining budget: Rs.${lastLockedOrder.remaining_budget}</div>
+      `;
+    }
+
+    function onStudentChange() {
+      renderStudentSummary();
+      renderMenuShowcase();
+      renderAnalytics();
+      planMeal();
+    }
+
+    function renderTimelineBar(planOption, availableMins) {
+      const bd = planOption.breakdown || {};
+      const segs = [
+        { label: "Walk", mins: bd.walk_to_stall || 0, color: "bg-sky-500" },
+        { label: "Queue", mins: bd.queue_wait || 0, color: "bg-amber-500" },
+        { label: "Prep", mins: bd.prep || 0, color: "bg-orange-500" },
+        { label: "Eat", mins: bd.eat || 0, color: "bg-emerald-500" },
+        { label: "To Class", mins: bd.walk_to_class || 0, color: "bg-stone-700" },
+      ];
+      const denom = Math.max(availableMins || 1, planOption.total_mins || 1, 1);
+
+      const barsHtml = segs.map(seg => {
+        const w = Math.max(3, Math.round((seg.mins / denom) * 100));
+        return `<div class="${seg.color} h-full" style="width: ${w}%" title="${seg.label}: ${seg.mins}m"></div>`;
+      }).join("");
+
+      const legendHtml = segs.map(seg => `
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-mono-num text-stone-600">
+          <span class="w-2 h-2 rounded-full ${seg.color}"></span>${seg.label} ${seg.mins}m
+        </span>
+      `).join("");
+
+      return `
+        <div class="space-y-2 pt-3 border-t border-stone-100">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-stone-700">Break Time Breakdown</span>
+            <span class="font-mono-num font-semibold text-stone-600">${planOption.total_mins}m total / ${availableMins}m free</span>
+          </div>
+          <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden flex gap-px">${barsHtml}</div>
+          <div class="flex flex-wrap gap-x-3.5 gap-y-1 pt-0.5">${legendHtml}</div>
+        </div>
+      `;
+    }
+
+    function findItemDiet(stallId, itemId) {
+      const stall = (appState.canteens || []).find(c => c.stall_id === stallId);
+      const item = stall?.items?.find(i => i.item_id === itemId);
+      return item?.diet || "veg";
+    }
+
+    function renderPlanResult(plan) {
+      currentPlan = plan;
+      const student = getSelectedStudent();
+      const availableMins = student?.next_class?.minutes_until_start || 30;
+      const container = document.getElementById("state-result");
+
+      if (!plan.primary_plan) {
+        container.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-2">
+            <span class="text-xs font-bold uppercase px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950">Tight Break Window</span>
+            <h2 class="text-lg font-extrabold text-stone-900">${escapeHtml(plan.headline)}</h2>
+            <p class="text-xs text-stone-700">Click "Show Planner Log" at the top to inspect why each dish was skipped.</p>
+          </div>
+        `;
+      } else {
+        const p = plan.primary_plan;
+        const itemKey = p.stall_id + "::" + p.item_id;
+        const isLocked = lockedItemKey === itemKey;
+        const pDiet = findItemDiet(p.stall_id, p.item_id);
+
+        let backupHtml = "";
+        if (plan.backup_plan) {
+          const b = plan.backup_plan;
+          const bDiet = findItemDiet(b.stall_id, b.item_id);
+          backupHtml = `
+            <div class="bg-white border border-stone-200/90 rounded-2xl overflow-hidden shadow-2xs flex flex-col sm:flex-row items-stretch justify-between">
+              <div class="flex items-center gap-4 p-4">
+                <div class="w-28 h-20 rounded-xl overflow-hidden shrink-0 border border-stone-100">
+                  ${renderFoodImage(b.item_name, b.item_name)}
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Quick Backup</span>
+                    ${dietBadge(bDiet)}
+                    ${confidenceBadge(b.confidence_score, b.arrival_status)}
+                  </div>
+                  <div class="text-base font-extrabold text-stone-900">${escapeHtml(b.item_name)}</div>
+                  <div class="text-xs text-stone-500">${escapeHtml(b.stall_name)} · <span class="font-mono-num font-semibold">${b.total_mins}m total (+${b.buffer_left_mins}m spare)</span></div>
+                </div>
+              </div>
+              <div class="p-4 sm:border-l border-t sm:border-t-0 border-stone-100 flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 bg-stone-50/40">
+                <div class="text-right">
+                  <div class="text-lg font-mono-num font-extrabold text-stone-900">Rs.${b.price}</div>
+                  <div class="text-[11px] font-mono-num text-stone-500">Rs.${b.remaining_budget_after} left</div>
+                </div>
+                <button onclick="commitOrder('${escapeHtml(b.stall_id)}', '${escapeHtml(b.item_id)}')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-white hover:bg-orange-50 text-orange-700 border border-orange-200 transition">
+                  Lock Backup
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        container.innerHTML = `
+          <div class="bg-white border border-stone-200/90 rounded-2xl overflow-hidden shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-12">
+              <div class="md:col-span-5 bg-stone-100 border-b md:border-b-0 md:border-r border-stone-100">
+                <div class="h-52 md:h-full min-h-[210px] w-full">
+                  ${renderFoodImage(p.item_name, p.item_name)}
+                </div>
+              </div>
+              <div class="md:col-span-7 p-5 sm:p-6 space-y-3.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500 text-white">
+                        #1 Best Pick
+                      </span>
+                      ${dietBadge(pDiet)}
+                      ${confidenceBadge(p.confidence_score, p.arrival_status)}
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 leading-tight">${escapeHtml(p.item_name)}</h2>
+                    <p class="text-xs font-bold text-orange-700">${escapeHtml(p.stall_name)}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-2xl font-mono-num font-extrabold text-stone-900">Rs.${p.price}</div>
+                    <div class="text-[11px] font-mono-num font-bold text-emerald-700">Rs.${p.remaining_budget_after} left</div>
+                  </div>
+                </div>
+
+                <p class="text-xs text-stone-700 bg-orange-50/50 border border-orange-100 rounded-xl p-3 leading-relaxed">
+                  ${escapeHtml(p.why_chosen)}
+                </p>
+
+                ${renderTimelineBar(p, availableMins)}
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                  <span class="text-[11px] text-stone-500">Tap to lock order &amp; update today's budget.</span>
+                  <button id="btn-lock" onclick="commitOrder('${escapeHtml(p.stall_id)}', '${escapeHtml(p.item_id)}')" ${isLocked ? "disabled" : ""} class="${isLocked ? "bg-emerald-600 text-white cursor-default" : "bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white shadow-xs"} text-xs font-extrabold px-5 py-2.5 rounded-xl transition shrink-0">
+                    ${isLocked ? "Order Locked In" : "Lock Meal · Rs." + p.price}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${backupHtml}
+        `;
+      }
+
+      const trace = plan.trace || [];
+      document.getElementById("trace-count").textContent = trace.length + " steps";
+      document.getElementById("trace-list").innerHTML = trace.length
+        ? trace.map((t, idx) => `
+            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/70 space-y-0.5">
+              <div class="font-bold text-stone-800">${idx + 1}. ${escapeHtml(t.step)}</div>
+              <p class="text-stone-600 leading-relaxed">${escapeHtml(t.detail)}</p>
+            </div>
+          `).join("")
+        : '<p class="text-stone-400 italic py-3 text-center">No notes available.</p>';
+
+      const rejected = plan.rejected_options || [];
+      document.getElementById("rejected-count").textContent = String(rejected.length);
+      document.getElementById("rejected-list").innerHTML = rejected.length
+        ? rejected.map(r => `
+            <div class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-100 space-y-0.5">
+              <div class="font-semibold text-stone-800">${escapeHtml(r.item_name)} <span class="text-stone-500 font-normal">· ${escapeHtml(r.stall_name)}</span></div>
+              <p class="text-rose-700 text-[11px] leading-relaxed">${escapeHtml(r.reason)}</p>
+            </div>
+          `).join("")
+        : '<p class="text-stone-400 italic py-3 text-center">All items match your break!</p>';
+    }
+
+    function renderMenuShowcase() {
+      const student = getSelectedStudent();
+      const remainingBudget = student ? (student.daily_budget - student.spent_today) : 999;
+      const availableMins = student?.next_class?.minutes_until_start || 30;
+      const grid = document.getElementById("showcase-grid");
+
+      const flatItems = [];
+      (appState.canteens || []).forEach(c => {
+        const queueWait = Math.round(c.queue_count * c.mins_per_customer);
+        (c.items || []).forEach(i => {
+          const estTotal = c.walk_from_block_b + queueWait + i.prep_mins + i.eat_mins + c.walk_to_cs;
+          flatItems.push({ stall: c, item: i, estTotal, queueWait });
+        });
+      });
+
+      if (!flatItems.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">No dishes available in live stall data.</div>`;
+        return;
+      }
+
+      grid.innerHTML = flatItems.slice(0, 4).map(({ stall, item, estTotal, queueWait }) => {
+        const fitsBudget = item.price <= remainingBudget;
+        const fitsTime = (availableMins - estTotal) >= 2;
+        const statusPill = !fitsBudget
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Over Budget</span>`
+          : !fitsTime
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Tight Time (${estTotal}m)</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Fits Break (${estTotal}m)</span>`;
+
+        return `
+          <div class="bg-white border border-stone-200/90 rounded-2xl overflow-hidden shadow-2xs flex flex-col justify-between hover:border-orange-300 transition">
+            <div>
+              <div class="h-36 w-full border-b border-stone-100">
+                ${renderFoodImage(item.name, item.name)}
+              </div>
+              <div class="p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  ${dietBadge(item.diet)}
+                  ${statusPill}
+                </div>
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="text-sm font-extrabold text-stone-900 leading-snug">${escapeHtml(item.name)}</h3>
+                  <span class="font-mono-num text-sm font-extrabold text-stone-900 shrink-0">Rs.${item.price}</span>
+                </div>
+                <p class="text-[11px] text-stone-500">${escapeHtml(stall.name)} · Queue ~${queueWait}m · Eat ${item.eat_mins}m</p>
+              </div>
+            </div>
+            <div class="px-4 pb-4">
+              <button onclick="commitOrder('${escapeHtml(stall.stall_id)}', '${escapeHtml(item.item_id)}')" class="w-full text-xs font-bold py-2 px-3 rounded-xl bg-stone-900 hover:bg-orange-600 text-white transition">
+                Lock This Dish
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAnalytics() {
+      const stalls = appState.canteens || [];
+      const students = appState.students || [];
+      const selectedStudent = getSelectedStudent();
+
+      const totalStalls = stalls.length;
+      const allEntries = [];
+      stalls.forEach(c => {
+        const waitMins = Math.round((c.queue_count || 0) * (c.mins_per_customer || 0));
+        (c.items || []).forEach(i => {
+          const totalMins = (c.walk_from_block_b || 0) + waitMins + (i.prep_mins || 0) + (i.eat_mins || 0) + (c.walk_to_cs || 0);
+          allEntries.push({ stall: c, item: i, waitMins, totalMins });
+        });
+      });
+
+      const totalItems = allEntries.length;
+      const avgWait = totalStalls > 0
+        ? Math.round(stalls.reduce((acc, c) => acc + ((c.queue_count || 0) * (c.mins_per_customer || 0)), 0) / totalStalls)
+        : 0;
+
+      const totalBudget = students.reduce((acc, s) => acc + (s.daily_budget || 0), 0);
+      const totalSpent = students.reduce((acc, s) => acc + (s.spent_today || 0), 0);
+      const budgetUtilPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+
+      document.getElementById("analytics-kpis").innerHTML = `
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Active Stalls &amp; Dishes</div>
+          <div class="mt-1.5 text-2xl font-mono-num font-extrabold text-stone-900">${totalStalls} stalls · ${totalItems} items</div>
+          <p class="mt-1 text-[11px] text-stone-500">Live records from /api/state</p>
+        </div>
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Avg Queue Wait</div>
+          <div class="mt-1.5 text-2xl font-mono-num font-extrabold text-amber-700">${avgWait} mins</div>
+          <p class="mt-1 text-[11px] text-stone-500">Mean of queue_count × mins_per_customer</p>
+        </div>
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Budget Utilized</div>
+          <div class="mt-1.5 text-2xl font-mono-num font-extrabold text-emerald-700">${budgetUtilPct}%</div>
+          <p class="mt-1 text-[11px] font-mono-num text-stone-500">Rs.${totalSpent} spent of Rs.${totalBudget}</p>
+        </div>
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Session Actions</div>
+          <div class="mt-1.5 text-2xl font-mono-num font-extrabold text-stone-900">${activityLog.length}</div>
+          <p class="mt-1 text-[11px] text-stone-500">Plans, surges &amp; locked orders</p>
+        </div>
+      `;
+
+      const queueChartEl = document.getElementById("analytics-queue-chart");
+      if (!stalls.length) {
+        queueChartEl.innerHTML = `<div class="rounded-xl bg-stone-50 border border-stone-200 p-6 text-center text-xs text-stone-500">No canteen queue telemetry available.</div>`;
+      } else {
+        const waits = stalls.map(c => Math.round((c.queue_count || 0) * (c.mins_per_customer || 0)));
+        const maxWait = Math.max(...waits, 1);
+        queueChartEl.innerHTML = stalls.map((c, idx) => {
+          const w = waits[idx];
+          const pct = Math.max(6, Math.round((w / maxWait) * 100));
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-stone-800">${escapeHtml(c.name)}</span>
+                <span class="font-mono-num font-semibold text-stone-600">${c.queue_count} in line · ~${w}m wait</span>
+              </div>
+              <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const mixEl = document.getElementById("analytics-category-mix");
+      if (!allEntries.length || !selectedStudent) {
+        mixEl.innerHTML = `<div class="rounded-xl bg-stone-50 border border-stone-200 p-6 text-center text-xs text-stone-500">No menu items or student profile selected.</div>`;
+      } else {
+        const vegCount = allEntries.filter(e => (e.item.diet || "").toLowerCase() === "veg").length;
+        const nonVegCount = allEntries.length - vegCount;
+        const remBudget = (selectedStudent.daily_budget || 0) - (selectedStudent.spent_today || 0);
+        const availMins = selectedStudent.next_class?.minutes_until_start || 0;
+        const fitsBothCount = allEntries.filter(e => e.item.price <= remBudget && (availMins - e.totalMins) >= 2).length;
+        const blockedCount = allEntries.length - fitsBothCount;
+
+        mixEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>Diet Split (All Menu Items)</span>
+              <span class="font-mono-num text-stone-600">${vegCount} Veg / ${nonVegCount} Non-Veg</span>
+            </div>
+            <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden flex">
+              <div class="bg-emerald-500 h-full" style="width: ${Math.round((vegCount / allEntries.length) * 100)}%"></div>
+              <div class="bg-rose-500 h-full" style="width: ${Math.round((nonVegCount / allEntries.length) * 100)}%"></div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>Fits ${escapeHtml(selectedStudent.name)}'s Budget &amp; Break</span>
+              <span class="font-mono-num text-emerald-700">${fitsBothCount} Fit / ${blockedCount} Constrained</span>
+            </div>
+            <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden flex">
+              <div class="bg-orange-500 h-full" style="width: ${Math.round((fitsBothCount / allEntries.length) * 100)}%"></div>
+            </div>
+            <p class="text-[11px] text-stone-500 font-mono-num">Budget left: Rs.${remBudget} · Window: ${availMins}m</p>
+          </div>
+        `;
+      }
+
+      const logEl = document.getElementById("analytics-activity-list");
+      document.getElementById("analytics-activity-count").textContent = activityLog.length + " events";
+      if (!activityLog.length) {
+        logEl.innerHTML = `<div class="rounded-xl bg-stone-50 border border-stone-200 p-6 text-center text-xs text-stone-500">No session events recorded yet. Run a meal plan, trigger a crowd rush, or lock an order to populate live activity.</div>`;
+      } else {
+        logEl.innerHTML = activityLog.map(ev => `
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-stone-900">${escapeHtml(ev.title)}</span>
+              <span class="text-stone-600"> — ${escapeHtml(ev.detail)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">${escapeHtml(ev.badge)}</span>
+              <span class="text-[11px] font-mono-num text-stone-400">${escapeHtml(ev.time)}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function planMeal() {
+      const student = getSelectedStudent();
+      if (!student) return;
+      const preference = document.getElementById("preference-input").value.trim();
+
+      setPanelStatus("loading");
+      document.getElementById("loading-step-text").textContent = "Matching your class clock, budget & live queues...";
+      document.getElementById("btn-plan").disabled = true;
+
+      try {
+        const res = await fetch("/api/plan-meal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ student_id: student.student_id, preference }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.message || "Planning failed");
+
+        lockedItemKey = null;
+        renderPlanResult(data.plan);
+        setPanelStatus("result");
+        const topName = data.plan?.primary_plan?.item_name || "No meal fit";
+        recordActivity("Meal Plan Generated", `${student.name} ? ${topName}`, "Plan");
+      } catch (err) {
+        setPanelStatus("error", err.message || String(err));
+      } finally {
+        document.getElementById("btn-plan").disabled = false;
+      }
+    }
+
+    async function simulateSurge() {
+      const stallId = document.getElementById("surge-stall-select").value;
+      const student = getSelectedStudent();
+      const preference = document.getElementById("preference-input").value.trim();
+
+      setPanelStatus("loading");
+      document.getElementById("loading-step-text").textContent = "Crowd rush hit! Re-checking class arrival times...";
+
+      try {
+        const res = await fetch("/api/simulate-surge", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            stall_id: stallId,
+            extra_people: 15,
+            student_id: student ? student.student_id : null,
+            preference,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.message || "Surge simulation failed");
+
+        await refreshState(true);
+        showToast(
+          "Crowd rush at " + data.surge.stall_name + "! Queue is now " + data.surge.new_queue_count + " (~" + data.surge.estimated_queue_mins + "m wait).",
+          "warn"
+        );
+        recordActivity("Crowd Rush (+15)", `${data.surge.stall_name} now at ${data.surge.new_queue_count} in line (~${data.surge.estimated_queue_mins}m)`, "Surge");
+
+        if (data.replanned) {
+          lockedItemKey = null;
+          renderPlanResult(data.replanned);
+          setPanelStatus("result");
+        }
+      } catch (err) {
+        setPanelStatus("error", err.message || String(err));
+      }
+    }
+
+    async function commitOrder(stallId, itemId) {
+      const student = getSelectedStudent();
+      if (!student) return;
+
+      try {
+        const res = await fetch("/api/commit-meal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            student_id: student.student_id,
+            stall_id: stallId,
+            item_id: itemId,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.message || "Could not lock meal");
+
+        lockedItemKey = stallId + "::" + itemId;
+        lastLockedOrder = data.order;
+        await refreshState(true);
+        if (currentPlan) renderPlanResult(currentPlan);
+
+        showToast(
+          'Locked "' + data.order.item.name + '" (Rs.' + data.order.item.price + '). Remaining budget: Rs.' + data.order.remaining_budget + '.',
+          "success"
+        );
+        recordActivity("Order Locked", `${student.name} locked ${data.order.item.name} (Rs.${data.order.item.price})`, "Order");
+      } catch (err) {
+        showToast(err.message || String(err), "error");
+      }
+    }
+
+    async function resetDemo() {
+      const res = await fetch("/api/reset", { method: "POST" });
+      const data = await res.json();
+      if (data.ok) {
+        currentPlan = null;
+        lockedItemKey = null;
+        lastLockedOrder = null;
+        activityLog = [];
+        await refreshState(true);
+        await planMeal();
+        showToast("Demo reset to fresh stalls, queues & budgets.", "info");
+      }
+    }
+
+    function renderCanteensView() {
+      const grid = document.getElementById("canteens-grid");
+      grid.innerHTML = (appState.canteens || []).map(c => {
+        const estWait = Math.round(c.queue_count * c.mins_per_customer);
+        const itemsHtml = (c.items || []).map(i => `
+          <div class="pt-3.5 mt-3.5 border-t border-stone-100 flex items-center gap-3.5">
+            <div class="w-24 h-16 rounded-xl overflow-hidden shrink-0 border border-stone-100">
+              ${renderFoodImage(i.name, i.name)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-extrabold text-stone-900 truncate">${escapeHtml(i.name)}</div>
+                <span class="font-mono-num text-xs font-extrabold text-stone-900 shrink-0">Rs.${i.price}</span>
+              </div>
+              <div class="mt-1 flex items-center gap-2 text-[11px] text-stone-500">
+                ${dietBadge(i.diet)}
+                <span class="font-mono-num">${i.prep_mins + i.eat_mins}m prep+eat</span>
+              </div>
+              <button onclick="commitOrder('${escapeHtml(c.stall_id)}', '${escapeHtml(i.item_id)}')" class="mt-2 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white transition">
+                Lock Meal · Rs.${i.price}
+              </button>
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <div class="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-100">
+                <div>
+                  <h3 class="text-sm font-extrabold text-stone-900">${escapeHtml(c.name)}</h3>
+                  <p class="text-[11px] text-stone-500">${c.walk_from_block_b}m walk from Block B · ${c.walk_to_cs}m to Class</p>
+                </div>
+                <span class="text-[11px] font-mono-num font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+                  ~${estWait}m wait
+                </span>
+              </div>
+              <div>${itemsHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    (async function init() {
+      try {
+        await refreshState(false);
+        await planMeal();
+      } catch (err) {
+        setPanelStatus("error", err.message || String(err));
+      }
+    })();
+  </script>
+</body>
+</html>

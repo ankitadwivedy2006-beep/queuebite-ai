@@ -1,0 +1,92 @@
+[
+  {
+    "stall_id": "stall_north_express",
+    "name": "North Canteen Express",
+    "walk_from_block_b": 4,
+    "walk_to_cs": 5,
+    "queue_count": 5,
+    "mins_per_customer": 1.2,
+    "items": [
+      {
+        "item_id": "n_101",
+        "name": "Paneer Bhurji Roll + Chaas",
+        "price": 95,
+        "diet": "veg",
+        "contains_allergens": [],
+        "tags": ["high-protein veg", "quick"],
+        "prep_mins": 4,
+        "eat_mins": 10
+      },
+      {
+        "item_id": "n_102",
+        "name": "Egg Masala Wrap + Nimbu Pani",
+        "price": 85,
+        "diet": "non-veg",
+        "contains_allergens": [],
+        "tags": ["high-protein", "quick"],
+        "prep_mins": 3,
+        "eat_mins": 9
+      }
+    ]
+  },
+  {
+    "stall_id": "stall_main_mess",
+    "name": "Central Campus Mess",
+    "walk_from_block_b": 6,
+    "walk_to_cs": 6,
+    "queue_count": 18,
+    "mins_per_customer": 1.3,
+    "items": [
+      {
+        "item_id": "m_201",
+        "name": "Mini Veg Thali (Dal, Paneer, Roti)",
+        "price": 110,
+        "diet": "veg",
+        "contains_allergens": ["peanuts"],
+        "tags": ["filling", "balanced"],
+        "prep_mins": 5,
+        "eat_mins": 14
+      },
+      {
+        "item_id": "m_202",
+        "name": "Chicken Curry Rice Bowl",
+        "price": 120,
+        "diet": "non-veg",
+        "contains_allergens": [],
+        "tags": ["filling", "high-protein"],
+        "prep_mins": 6,
+        "eat_mins": 13
+      }
+    ]
+  },
+  {
+    "stall_id": "stall_grab_kiosk",
+    "name": "Quad Grab & Go Kiosk",
+    "walk_from_block_b": 2,
+    "walk_to_cs": 4,
+    "queue_count": 3,
+    "mins_per_customer": 0.8,
+    "items": [
+      {
+        "item_id": "k_301",
+        "name": "Roasted Chana & Sprout Bowl + Banana",
+        "price": 65,
+        "diet": "veg",
+        "contains_allergens": [],
+        "tags": ["high-protein veg", "fast", "budget"],
+        "prep_mins": 1,
+        "eat_mins": 8
+      },
+      {
+        "item_id": "k_302",
+        "name": "Boiled Eggs (2) + Cold Coffee",
+        "price": 75,
+        "diet": "non-veg",
+        "contains_allergens": [],
+        "tags": ["high-protein", "fast"],
+        "prep_mins": 2,
+        "eat_mins": 7
+      }
+    ]
+  }
+]

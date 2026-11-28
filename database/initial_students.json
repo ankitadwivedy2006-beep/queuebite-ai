@@ -1,0 +1,44 @@
+[
+  {
+    "student_id": "stu_01",
+    "name": "Aarav (Hosteler)",
+    "diet": "veg",
+    "allergies": ["peanuts"],
+    "daily_budget": 180,
+    "spent_today": 40,
+    "current_block": "Academic Block B",
+    "next_class": {
+      "course": "Data Structures Lab",
+      "block": "CS Building",
+      "minutes_until_start": 35
+    }
+  },
+  {
+    "student_id": "stu_02",
+    "name": "Meera (Day Scholar)",
+    "diet": "high-protein veg",
+    "allergies": [],
+    "daily_budget": 150,
+    "spent_today": 30,
+    "current_block": "Central Library",
+    "next_class": {
+      "course": "AI Systems Seminar",
+      "block": "Auditorium Block",
+      "minutes_until_start": 25
+    }
+  },
+  {
+    "student_id": "stu_03",
+    "name": "Rohan (Tight Break)",
+    "diet": "non-veg",
+    "allergies": ["shellfish"],
+    "daily_budget": 200,
+    "spent_today": 110,
+    "current_block": "Main Courtyard",
+    "next_class": {
+      "course": "Digital Electronics",
+      "block": "ECE Wing",
+      "minutes_until_start": 22
+    }
+  }
+]
